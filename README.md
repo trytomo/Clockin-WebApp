@@ -26,7 +26,7 @@ Do not use the Supabase development project for production data.
 ## 1. Create the development database
 
 1. Create a separate Supabase project named **Tempo Development**. Choose the Singapore region when available.
-2. Open **SQL Editor** and run the files in `supabase/migrations` in numeric order: `001_initial.sql`, `002_sessions_breaks_submission.sql`, then `003_service_role_profile_access.sql`.
+2. Open **SQL Editor** and run the files in `supabase/migrations` in numeric order: `001_initial.sql`, `002_sessions_breaks_submission.sql`.
 3. In **Authentication → URL Configuration**, set the Site URL to `http://localhost:3000`. Add `http://localhost:3000/auth/callback` to the allowed redirect URLs.
 4. Disable public self-signup in Supabase Authentication. Employees should enter through administrator invitations only.
 
