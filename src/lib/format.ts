@@ -1,23 +1,29 @@
 import type { AttendanceRecord, AttendanceStatus, WorkState } from "@/lib/types";
 
-export const APP_TIMEZONE = "Asia/Jakarta";
+export function getDisplayTimezone(): string {
+  if (typeof window !== "undefined") {
+    try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { /* fall through */ }
+  }
+  return "Asia/Jakarta";
+}
 
 export function formatDateTime(value: string | null) {
   if (!value) return "—";
   return new Intl.DateTimeFormat("en-GB", {
-    timeZone: APP_TIMEZONE,
+    timeZone: getDisplayTimezone(),
     day: "2-digit",
     month: "short",
     year: "numeric",
     hour: "2-digit",
     minute: "2-digit",
+    second: "2-digit",
     hour12: false,
   }).format(new Date(value));
 }
 
 export function formatDate(value: string) {
   return new Intl.DateTimeFormat("en-GB", {
-    timeZone: APP_TIMEZONE,
+    timeZone: getDisplayTimezone(),
     weekday: "short",
     day: "2-digit",
     month: "short",
@@ -44,9 +50,26 @@ export function netMinutes(record: AttendanceRecord, now = new Date()) {
 }
 export function formatMinutes(minutes: number) { return `${Math.floor(minutes / 60)}h ${minutes % 60}m`; }
 
-function jakartaDateKey(value: string) {
+export function netSeconds(record: AttendanceRecord, now = new Date()) {
+  const end = record.clock_out_at ? new Date(record.clock_out_at) : now;
+  let seconds = Math.max(0, (end.getTime() - new Date(record.clock_in_at).getTime()) / 1000);
+  for (const item of record.attendance_breaks ?? []) {
+    const breakEnd = item.ended_at ? new Date(item.ended_at) : now;
+    seconds -= Math.max(0, (breakEnd.getTime() - new Date(item.started_at).getTime()) / 1000);
+  }
+  return Math.max(0, Math.floor(seconds));
+}
+
+export function formatHms(totalSeconds: number) {
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  return `${hours}h ${minutes.toString().padStart(2, "0")}m ${seconds.toString().padStart(2, "0")}s`;
+}
+
+function dateKey(value: string) {
   return new Intl.DateTimeFormat("en-CA", {
-    timeZone: APP_TIMEZONE,
+    timeZone: getDisplayTimezone(),
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
@@ -54,15 +77,13 @@ function jakartaDateKey(value: string) {
 }
 
 export function attendanceStatus(record: AttendanceRecord): AttendanceStatus {
-  if (record.clock_out_at) return "complete";
-  return jakartaDateKey(record.clock_in_at) === jakartaDateKey(new Date().toISOString())
-    ? "open"
-    : "needs_review";
+  if (!record.clock_out_at) return "open";
+  return record.submission_status === "confirmed" ? "done" : "in_progress";
 }
 export function workState(record: AttendanceRecord): WorkState {
   if (record.clock_out_at) return "ended";
   if ((record.attendance_breaks ?? []).some((item) => !item.ended_at)) return "on_break";
-  return attendanceStatus(record) === "needs_review" ? "stale_open" : "working";
+  return dateKey(record.clock_in_at) === dateKey(new Date().toISOString()) ? "working" : "stale_open";
 }
 
 export function mapUrl(latitude: number, longitude: number) {

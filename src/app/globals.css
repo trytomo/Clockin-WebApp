@@ -216,12 +216,17 @@ code { background: var(--color-lavender-canvas); border-radius: 5px; padding: 2p
 .data-table td strong { display: block; font-size: 13px; font-weight: 500; }
 .data-table td small { display: block; color: var(--muted); margin-top: 2px; }
 .status { display: inline-flex; align-items: center; padding: 5px 10px; border-radius: var(--radius-pill); font-size: 10px; font-weight: 500; text-transform: capitalize; }
-.status-open { background: var(--color-lavender-canvas); color: var(--primary); }
-.status-complete { background: var(--color-mint-whisper); color: #315f34; }
-.status-needs_review { background: #fff5f5; color: var(--danger); }
+.status-open { background: var(--color-lavender-canvas); color: var(--primary); border: 1px solid color-mix(in srgb, var(--primary) 18%, transparent); }
+.status-in_progress { background: #fff1cc; color: #8a4f00; border: 1px solid #f2c86b; }
+.status-done { background: #dff5e0; color: #275a2d; border: 1px solid #9fd0a3; }
 .corrected-label { color: var(--color-stone)!important; margin-top: 4px!important; }
 .map-links { display: flex; gap: 7px; }
 .map-links a { display: inline-flex; align-items: center; gap: 3px; color: var(--primary); font-weight: 500; }
+.summary-cell { border: 0; background: transparent; color: var(--primary); font-size: 12px; text-align: left; padding: 2px 6px; border-radius: 6px; cursor: pointer; max-width: 220px; white-space: normal; overflow-wrap: break-word; word-break: break-word; line-height: 1.45; }
+.summary-cell:hover { background: var(--color-lavender-canvas); }
+.summary-cell.expanded { cursor: default; color: var(--ink); }
+.summary-cell.expanded:hover { background: transparent; }
+.summary-empty { color: var(--muted); font-size: 12px; }
 .table-action,.danger-text-button { border: 0; background: transparent; min-height: 32px; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; border-radius: var(--radius-pill); padding: 0 10px; }
 .table-action { color: var(--primary); background: var(--color-lavender-canvas); }
 .danger-text-button { color: var(--danger); }

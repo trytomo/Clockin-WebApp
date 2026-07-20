@@ -37,4 +37,4 @@ export type AttendanceRecord = {
   profiles?: Pick<Profile, "full_name" | "email"> | null;
 };
 
-export type AttendanceStatus = "open" | "complete" | "needs_review";
+export type AttendanceStatus = "open" | "in_progress" | "done";

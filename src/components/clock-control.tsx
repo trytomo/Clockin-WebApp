@@ -11,7 +11,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { formatMinutes, netMinutes, workState } from "@/lib/format";
+import { formatHms, getDisplayTimezone, netSeconds, workState } from "@/lib/format";
 import type { AttendanceRecord } from "@/lib/types";
 
 type LocationPayload = { latitude: number; longitude: number; accuracy: number; capturedAt: string };
@@ -121,14 +121,15 @@ export function ClockControl({ openRecord }: { openRecord?: AttendanceRecord }) 
           <p>
             {isClockedIn && openRecord
               ? `Started ${new Intl.DateTimeFormat("en-GB", {
-                  timeZone: "Asia/Jakarta",
+                  timeZone: getDisplayTimezone(),
                   hour: "2-digit",
                   minute: "2-digit",
+                  second: "2-digit",
                   hour12: false,
                 }).format(new Date(openRecord.clock_in_at))}. This remains active if you close the browser.`
               : "Clock in when you are ready to begin."}
           </p>
-          {openRecord && <strong className="running-clock">Recorded work time: {formatMinutes(netMinutes(openRecord, now))}</strong>}
+          {openRecord && <strong className="running-clock">Recorded work time: {formatHms(netSeconds(openRecord, now))}</strong>}
         </div>
         <button className={`clock-button ${isClockedIn ? "clock-out" : ""}`} onClick={requestClock} disabled={loading}>
           {loading ? <LoaderCircle className="spin" size={32} /> : isClockedIn ? <ClockArrowDown size={32} /> : <ClockArrowUp size={32} />}

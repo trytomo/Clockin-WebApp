@@ -7,6 +7,7 @@ export function createAdminClient() {
   if (!serviceKey) throw new Error("SUPABASE_SERVICE_ROLE_KEY is not configured.");
   return createClient(url, serviceKey, {
     auth: { autoRefreshToken: false, persistSession: false },
+    global: { headers: { Authorization: `Bearer ${serviceKey}` } },
   });
 }
 
